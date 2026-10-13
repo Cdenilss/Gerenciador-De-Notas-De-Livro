@@ -29,9 +29,10 @@ public class LivroConfiguration : IEntityTypeConfiguration<Livro>
            IsRequired();
        builder.Property(l => l.QuantidadeDePaginas)
            .IsRequired();
-       builder.Property(l=>l.NotaMedia)
+       builder.Property(l=>l.NotaMedia) 
            .HasPrecision(2, 1);
        builder.Property(l=>l.CapaLivro)
+           .HasMaxLength(2048)
            .IsRequired(false);
        
        builder.HasIndex(l => l.ISBN).IsUnique();

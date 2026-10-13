@@ -22,7 +22,7 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
         var validators = _validators.ToList();
 
         if (validators.Count == 0)
-        {
+        { 
             return await next();
         }
 

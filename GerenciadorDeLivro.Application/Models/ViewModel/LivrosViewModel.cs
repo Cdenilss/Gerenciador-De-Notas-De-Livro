@@ -5,7 +5,7 @@ namespace GerenciadorDeLivro.Application.Models.ViewModel;
 
 public class LivrosViewModel
 {
-    public LivrosViewModel(Guid id, string titulo, string descricao, string isbn, string autor, string editora, GeneroEnum genero, decimal? notaMedia, byte[]? capaLivro, List<Avaliacao>? avaliacoes)
+    public LivrosViewModel(Guid id, string titulo, string descricao, string isbn, string autor, string editora, GeneroEnum genero, decimal? notaMedia, string? capaLivro, List<Avaliacao>? avaliacoes)
     {
         Id = id;
         Titulo = titulo;
@@ -27,7 +27,7 @@ public class LivrosViewModel
         public string Editora { get; private set; }
         public GeneroEnum Genero  { get; private set; }
         public decimal? NotaMedia { get; private set; }
-        public byte[]? CapaLivro { get; private set; }
+        public string? CapaLivro { get; private set; }
         public int QuantidadeDeAvaliacoes { get; private set; }
 
 

@@ -5,11 +5,17 @@ using MediatR;
 namespace GerenciadorDeLivro.Application.Commands.UsuarioCommands;
 
 public class PutUsuarioCommand: IRequest<ResultViewModel>
-{ 
-    
-    public Guid UserId {get;set;}
-    public string Nome { get; set; }
-    public string Email { get; set; }
+{
+    public PutUsuarioCommand(Guid userId, string nome, string email)
+    {
+        UserId = userId;
+        Nome = nome;
+        Email = email;
+    }
+
+    public Guid UserId { get; }
+    public string Nome { get;  }
+    public string Email { get;  }
 
   
 }

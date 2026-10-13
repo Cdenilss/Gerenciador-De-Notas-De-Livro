@@ -1,6 +1,7 @@
 using GerenciadorDeLivro.Application.Services;
 using GerenciadorDeLivro.Core.Repository;
 using GerenciadorDeLivro.Infrastructure.Auth;
+using GerenciadorDeLivro.Infrastructure.Integrations.OpenLibrary;
 using GerenciadorDeLivro.Infrastructure.Notifiication;
 using GerenciadorDeLivro.Infrastructure.Persistence;
 using GerenciadorDeLivro.Infrastructure.Persistence.Data;
@@ -22,6 +23,8 @@ public static class InfrasModule
         services.AddData(configuration);
         services.AddJwtAuth(configuration);
         services.AddEmailService(configuration);
+        services.AddOpenLibrary(configuration);
+
         return services;
 
     }
@@ -80,4 +83,17 @@ public static class InfrasModule
         return services;
     }
 
+    public static IServiceCollection AddOpenLibrary(this IServiceCollection services, IConfiguration configuration)
+    {
+        
+        services.AddHttpClient<IOpenLibraryServices, OpenLibraryServices>(client =>
+        {
+            client.BaseAddress = new Uri("https://openlibrary.org/");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("GerenciadorDeLivro/1.0");
+        });
+        
+        
+        return services;
+    }
+    
 }

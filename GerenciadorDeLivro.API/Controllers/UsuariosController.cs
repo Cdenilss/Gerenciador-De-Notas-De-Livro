@@ -1,4 +1,5 @@
 using GerenciadorDeLivro.Application.Commands.UsuarioCommands;
+using GerenciadorDeLivro.Application.Models.InputModel;
 using GerenciadorDeLivro.Application.Queries.UsuarioQueries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -55,17 +56,16 @@ public class UsuariosController : ControllerBase
       return CreatedAtAction(nameof(GetById),new { id = result.Data }, result);
     }
     
-    [HttpPut]
-    public async Task<IActionResult> Put(PutUsuarioCommand command)
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Put(
+        Guid id, [FromBody] UpdateUsuarioInputModel input)
     {
+        var command = new PutUsuarioCommand(id, input.Nome, input.Email);
         var result = await _mediator.Send(command);
-        if (!result.IsSuccess)
-        {
-            return NotFound(result.Message);
-        }
-        return NoContent();
-    }
 
+        return result.IsSuccess ? NoContent() : NotFound(result.Message);
+    }
+    
     [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)

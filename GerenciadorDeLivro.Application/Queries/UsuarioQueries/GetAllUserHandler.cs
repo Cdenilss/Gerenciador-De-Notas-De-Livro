@@ -17,7 +17,7 @@ public class GetAllUser : IRequestHandler<GetAllUserQuery,ResultViewModel<List<U
     {
         var usuarios = await _usuarioRepository.GetAll();
         
-        if (usuarios is null)
+        if (!usuarios.Any())
         {
             return ResultViewModel<List<UsuarioViewModel>>.Error("Lista Vazia");
             
@@ -25,6 +25,7 @@ public class GetAllUser : IRequestHandler<GetAllUserQuery,ResultViewModel<List<U
         var model = usuarios.Select(UsuarioViewModel.FromEntity).ToList();
         
         return ResultViewModel<List<UsuarioViewModel>>.Success(model);
+        
 
     }
 }

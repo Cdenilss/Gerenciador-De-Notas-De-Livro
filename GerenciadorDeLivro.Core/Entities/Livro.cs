@@ -9,7 +9,7 @@ public class Livro : BaseEntity
         
     }
 
-    public Livro( string titulo, string descricao, string isbn, string autor, string editora, GeneroEnum genero, int anoDePublicacao, int quantidadeDePaginas, byte[]? capaLivro) : 
+    public Livro( string titulo, string descricao, string isbn, string autor, string editora, GeneroEnum genero, int anoDePublicacao, int quantidadeDePaginas, string? capaLivro) : 
         base()
     {
         Titulo = titulo;
@@ -34,7 +34,7 @@ public class Livro : BaseEntity
     public int AnoDePublicacao { get; private set; }
     public int QuantidadeDePaginas { get; private set; }
     public decimal NotaMedia { get; private set; }
-    public byte[]? CapaLivro { get; private set; }
+    public string? CapaLivro { get; private set; }
     public List<Avaliacao> AvaliacoesLivro { get; private set; } = [];
     
     public void AtualizarNotaMedia()
@@ -43,4 +43,5 @@ public class Livro : BaseEntity
             ? 0
             : AvaliacoesLivro.Select(a => a.Nota).Average();
     }
+    
 }

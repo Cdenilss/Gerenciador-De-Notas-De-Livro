@@ -1,10 +1,12 @@
 using GerenciadorDeLivro.Application.Queries.AvaliacaoQueries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GerenciadorDeLivro.API.Controllers;
 
 [Route("api/[controller]")]
+[Authorize]
 [ApiController]
 public class AvaliacoesController: ControllerBase
 {
@@ -37,7 +39,7 @@ public class AvaliacoesController: ControllerBase
             return NotFound(result.Message);
         }
         
-        return Ok(result.Data);
+        return Ok(result.Data); 
     }
     
 }

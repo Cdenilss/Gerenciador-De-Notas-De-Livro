@@ -77,8 +77,9 @@ namespace GerenciadorDeLivro.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<byte[]>("CapaLivro")
-                        .HasColumnType("varbinary(max)");
+                    b.Property<string>("CapaLivro")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");

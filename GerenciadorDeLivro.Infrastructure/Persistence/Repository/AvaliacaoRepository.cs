@@ -1,9 +1,7 @@
-using System.Runtime.InteropServices.JavaScript;
 using GerenciadorDeLivro.Core.Entities;
 using GerenciadorDeLivro.Core.Repository;
 using GerenciadorDeLivro.Infrastructure.Persistence.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace GerenciadorDeLivro.Infrastructure.Persistence.Repository;
 

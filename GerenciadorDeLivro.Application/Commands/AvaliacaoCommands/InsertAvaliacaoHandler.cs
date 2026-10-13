@@ -6,7 +6,7 @@ namespace GerenciadorDeLivro.Application.Commands.AvaliacaoCommands;
 
 public class InsertAvaliacaoHandler: IRequestHandler<InsertAvaliacaoCommand,ResultViewModel<Guid>>
 {
-
+    
     private readonly IUnitOfWork _unitOfWork;
     public InsertAvaliacaoHandler(  IUnitOfWork unitOfWork)
     {
@@ -26,13 +26,13 @@ public class InsertAvaliacaoHandler: IRequestHandler<InsertAvaliacaoCommand,Resu
             return ResultViewModel<Guid>.Error("Usuário não encontrado");
         }
         var avaliacao = request.ToEntity();
-
+        
         livro.AvaliacoesLivro.Add(avaliacao);
         livro.AtualizarNotaMedia();
         await _unitOfWork.Livro.InsertAvaliacao(avaliacao);
         await _unitOfWork.Livro.Update(livro);
         await _unitOfWork.CompleteAsync();
-
+        
         return ResultViewModel<Guid>.Success(avaliacao.Id);
     }
 }
