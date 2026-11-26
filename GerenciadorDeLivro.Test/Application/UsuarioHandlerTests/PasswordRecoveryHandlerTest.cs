@@ -22,7 +22,8 @@ public class PasswordRecoveryHandlerTest
         var command = new PasswordRecoveryCommand(email);
 
         unitOfWork.Usuario.Returns(usuarioRepository);
-        usuarioRepository.GetByEmail(email).Returns(new Usuario("Ana Silva", email, "senha-com-hash"));
+        var user = new Usuario("Ana Silva", email, "senha-com-hash");
+        usuarioRepository.GetByEmailParaRecuperacao(email).Returns(user);
         emailServices.SendEmailAsync(
                 email,
                 Arg.Any<string>(),
@@ -36,7 +37,7 @@ public class PasswordRecoveryHandlerTest
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        cache.TryGetValue($"RecoveryCode:{email}", out _).Should().BeFalse();
+        cache.TryGetValue($"RecoveryCode:{user.Id}", out _).Should().BeFalse();
     }
 
     [Fact]
@@ -51,7 +52,8 @@ public class PasswordRecoveryHandlerTest
         var command = new PasswordRecoveryCommand(email);
 
         unitOfWork.Usuario.Returns(usuarioRepository);
-        usuarioRepository.GetByEmail(email).Returns(new Usuario("Ana Silva", email, "senha-com-hash"));
+        var user = new Usuario("Ana Silva", email, "senha-com-hash");
+        usuarioRepository.GetByEmailParaRecuperacao(email).Returns(user);
         emailServices.SendEmailAsync(
                 email,
                 Arg.Any<string>(),
@@ -65,7 +67,7 @@ public class PasswordRecoveryHandlerTest
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        cache.TryGetValue<string>($"RecoveryCode:{email}", out var code).Should().BeTrue();
+        cache.TryGetValue<string>($"RecoveryCode:{user.Id}", out var code).Should().BeTrue();
         code.Should().MatchRegex("^\\d{5}$");
     }
 }

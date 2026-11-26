@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace GerenciadorDeLivro.API.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/login")]
 public class LoginController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -17,7 +17,7 @@ public class LoginController : ControllerBase
         _mediator = mediator;
     }
 
-    [HttpPost("login")]
+    [HttpPost]
     [AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginRequestInputModel request)
     {

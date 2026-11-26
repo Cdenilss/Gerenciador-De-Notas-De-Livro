@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GerenciadorDeLivro.API.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/avaliacoes")]
 [Authorize]
 [ApiController]
 public class AvaliacoesController: ControllerBase
@@ -29,7 +29,7 @@ public class AvaliacoesController: ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("{id}/avaliacoes")]
+    [HttpGet("{id:guid}")]
 
     public async Task<IActionResult> GetById(Guid id)
     {

@@ -3,17 +3,17 @@ using MediatR;
 
 namespace GerenciadorDeLivro.Application.Commands.UsuarioCommands;
 
-public class ChangePassowordCommand : IRequest<ResultViewModel>
+public class ChangePasswordCommand : IRequest<ResultViewModel>
 {
-    public ChangePassowordCommand(string email, string code, string newPassoword)
+    public ChangePasswordCommand(string email, string code, string newPassword)
     {
         Email = email;
         Code = code;
-        NewPassoword = newPassoword;
+        NewPassword = newPassword;
     }
 
     public string Email{get; set;}
     public string Code{get; set;}
-    public string NewPassoword{get;set;}
+    public string NewPassword{get;set;}
     
 }

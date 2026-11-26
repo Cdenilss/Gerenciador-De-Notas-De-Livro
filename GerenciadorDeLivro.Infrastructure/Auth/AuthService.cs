@@ -31,7 +31,7 @@ public class AuthService : IAuthServices
         }
     }
 
-    public string GenerateToken(string email, string role)
+    public string GenerateToken(Guid userId, string email, string role)
     {
         var jwt = _configuration.GetSection("Jwt");
 
@@ -44,6 +44,7 @@ public class AuthService : IAuthServices
         var claims= new List<Claim>()
         {
             
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
             new Claim(JwtRegisteredClaimNames.Email,
                 email),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),

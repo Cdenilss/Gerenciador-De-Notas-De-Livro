@@ -38,6 +38,15 @@ public class UsuarioRepository :IUsuarioRepository
             .SingleOrDefaultAsync(u => !u.IsDeleted && u.Email == email);
     }
 
+    public async Task<Usuario?> GetByEmailParaRecuperacao(string email)
+    {
+        var emailNormalizado = email.Trim().ToUpperInvariant();
+        var usuarios = await _context.Usuarios
+            .Where(u => !u.IsDeleted && u.Email.ToUpper() == emailNormalizado)
+            .Take(2).ToListAsync();
+        return usuarios.Count == 1 ? usuarios[0] : null;
+    }
+
     public async Task<Guid> Add(Usuario usuario)
     {
         await _context.Usuarios.AddAsync(usuario);
@@ -52,13 +61,16 @@ public class UsuarioRepository :IUsuarioRepository
 
     public async Task<bool> Exist(Guid id)
     {
-       var user= await _context.Usuarios.AnyAsync(u=>u.Id == id);
+       var user= await _context.Usuarios.AnyAsync(u=>u.Id == id && !u.IsDeleted);
        return user;
     }
 
+    public Task<bool> EmailEmUsoPorOutroUsuario(string email, Guid userId, CancellationToken cancellationToken)
+        => _context.Usuarios.AnyAsync(u => u.Email == email && u.Id != userId, cancellationToken);
+
     public async Task<bool> EmailExiste(string email)
     {
-        return await  _context.Usuarios.Where(u => !u.IsDeleted).AnyAsync(u => u.Email == email);
+        return await  _context.Usuarios.AnyAsync(u => u.Email == email);
         
     }
 }

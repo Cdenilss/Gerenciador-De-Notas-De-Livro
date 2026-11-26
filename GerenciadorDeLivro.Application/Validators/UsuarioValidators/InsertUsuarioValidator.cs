@@ -13,6 +13,8 @@ public class InsertUsuarioValidator : AbstractValidator<InsertUsuarioCommand>
             .MaximumLength(100)
             .WithMessage("o Nome precisa ter no máximo 100 caracteres");
 
+        RuleFor(usuario => usuario.Senha).AplicarRegrasDeSenha();
+
         RuleFor(usuario => usuario.Email)
             .NotEmpty()
             .WithMessage("o Email precisa ser fornecido")

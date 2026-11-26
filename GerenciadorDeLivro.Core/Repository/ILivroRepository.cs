@@ -5,6 +5,7 @@ namespace GerenciadorDeLivro.Core.Repository;
 public interface ILivroRepository
 {
     Task<List<Livro>> GetAll();
+    Task<List<Livro>> BuscarPorTitulo(string titulo, CancellationToken cancellationToken);
     Task<Livro?> GetById(Guid id);
     Task<Livro?>GetDetailsById(Guid id);
     Task<bool>Exists(Guid id);

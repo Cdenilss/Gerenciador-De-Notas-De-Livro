@@ -23,7 +23,7 @@ public class PasswordRecoveryHandler: IRequestHandler<PasswordRecoveryCommand, R
 
     public async Task<ResultViewModel> Handle(PasswordRecoveryCommand request, CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.Usuario.GetByEmail(request.Email);
+        var user = await _unitOfWork.Usuario.GetByEmailParaRecuperacao(request.Email);
 
         if (user is null)
         {
@@ -34,14 +34,14 @@ public class PasswordRecoveryHandler: IRequestHandler<PasswordRecoveryCommand, R
             .GetInt32(10000, 100000)
             .ToString();
         var sendResult = await _emailServices.SendEmailAsync(
-            request.Email,
+            user.Email,
             "Código de recuperação",
             $"Seu código de recuperação é: {code}",
             cancellationToken);
 
         if (sendResult.IsSuccess)
         {
-            var cacheKey = $"RecoveryCode:{request.Email}";
+            var cacheKey = $"RecoveryCode:{user.Id}";
             _cache.Set(cacheKey, code, TimeSpan.FromHours(1));
         }
 

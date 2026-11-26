@@ -22,14 +22,14 @@ public class PutUsuarioHandler : IRequestHandler<PutUsuarioCommand, ResultViewMo
         {
             return ResultViewModel.Error("Usuario não encontrado");
         }
-    var usuarioExiste = await _unitOfWork.Usuario.EmailExiste(usuario.Email);
+    var usuarioExiste = await _unitOfWork.Usuario.EmailEmUsoPorOutroUsuario(request.Email, request.UserId, cancellationToken);
     if (usuarioExiste)
     {
         return ResultViewModel.Error("Esse email ja esta cadastrado");
     }
     
         usuario.Update(request.Nome, request.Email);
-        await _unitOfWork.CompleteAsync();
+        await _unitOfWork.CompleteAsync(cancellationToken);
         return  ResultViewModel.Success();
     }
 }

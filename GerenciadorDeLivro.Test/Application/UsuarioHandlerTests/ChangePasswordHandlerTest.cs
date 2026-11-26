@@ -8,7 +8,7 @@ using NSubstitute;
 
 namespace GerenciadorDeLivro.Test.Application.UsuarioHandlerTests;
 
-public class ChangePassowordHandlerTest
+public class ChangePasswordHandlerTest
 {
     [Fact]
     public async Task Handle_WhenCodeIsValid_ShouldPersistTheHashedPassword()
@@ -23,14 +23,14 @@ public class ChangePassowordHandlerTest
         var usuarioRepository = Substitute.For<IUsuarioRepository>();
         var authServices = Substitute.For<IAuthServices>();
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var command = new ChangePassowordCommand(email, code, newPassword);
+        var command = new ChangePasswordCommand(email, code, newPassword);
 
-        cache.Set($"RecoveryCode:{email}", code);
+        cache.Set($"RecoveryCode:{user.Id}", code);
         unitOfWork.Usuario.Returns(usuarioRepository);
-        usuarioRepository.GetByEmail(email).Returns(user);
+        usuarioRepository.GetByEmailParaRecuperacao(email).Returns(user);
         authServices.ComputeHash(newPassword).Returns(passwordHash);
         unitOfWork.CompleteAsync(Arg.Any<CancellationToken>()).Returns(1);
-        var handler = new ChangePassowordHandler(authServices, unitOfWork, cache);
+        var handler = new ChangePasswordHandler(authServices, unitOfWork, cache);
 
         // Act
         var result = await handler.Handle(command, CancellationToken.None);
@@ -38,7 +38,7 @@ public class ChangePassowordHandlerTest
         // Assert
         result.IsSuccess.Should().BeTrue();
         user.Senha.Should().Be(passwordHash);
-        cache.TryGetValue($"RecoveryCode:{email}", out _).Should().BeFalse();
+        cache.TryGetValue($"RecoveryCode:{user.Id}", out _).Should().BeFalse();
         authServices.Received(1).ComputeHash(newPassword);
         await unitOfWork.Received(1).CompleteAsync(Arg.Any<CancellationToken>());
     }
@@ -54,22 +54,22 @@ public class ChangePassowordHandlerTest
         var usuarioRepository = Substitute.For<IUsuarioRepository>();
         var authServices = Substitute.For<IAuthServices>();
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var command = new ChangePassowordCommand(email, code, "nova-senha");
+        var command = new ChangePasswordCommand(email, code, "nova-senha");
 
-        cache.Set($"RecoveryCode:{email}", code);
+        cache.Set($"RecoveryCode:{user.Id}", code);
         unitOfWork.Usuario.Returns(usuarioRepository);
-        usuarioRepository.GetByEmail(email).Returns(user);
-        authServices.ComputeHash(command.NewPassoword).Returns("senha-com-hash");
+        usuarioRepository.GetByEmailParaRecuperacao(email).Returns(user);
+        authServices.ComputeHash(command.NewPassword).Returns("senha-com-hash");
         unitOfWork.CompleteAsync(Arg.Any<CancellationToken>())
             .Returns(Task.FromException<int>(new InvalidOperationException("Falha no banco")));
-        var handler = new ChangePassowordHandler(authServices, unitOfWork, cache);
+        var handler = new ChangePasswordHandler(authServices, unitOfWork, cache);
 
         // Act
         Func<Task> act = () => handler.Handle(command, CancellationToken.None);
 
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("Falha no banco");
-        cache.TryGetValue<string>($"RecoveryCode:{email}", out var cachedCode).Should().BeTrue();
+        cache.TryGetValue<string>($"RecoveryCode:{user.Id}", out var cachedCode).Should().BeTrue();
         cachedCode.Should().Be(code);
     }
 }

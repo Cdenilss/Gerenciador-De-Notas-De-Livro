@@ -1,12 +1,14 @@
 using GerenciadorDeLivro.Application.Commands.AvaliacaoCommands;
 using GerenciadorDeLivro.Application.Commands.LivrosCommands;
+using GerenciadorDeLivro.Application.Models.InputModel;
+using System.Security.Claims;
 using GerenciadorDeLivro.Application.Queries.LivroQueries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GerenciadorDeLivro.API.Controllers;
-[Route("api/[controller]")]
+[Route("api/livros")]
 [Authorize]
 [ApiController]
 
@@ -29,14 +31,19 @@ public class LivrosController : ControllerBase
         }
         
         var query= new GetBooksOpenLibraryQuery(titulo);
-        var result = await _mediator.Send(query);
+        var result = await _mediator.Send(query, cancellationToken);
         return Ok(result);
         
     }
   
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] string? titulo, CancellationToken cancellationToken)
     {
+        if (titulo is not null)
+        {
+            if (string.IsNullOrWhiteSpace(titulo)) return BadRequest("O título não pode ser vazio.");
+            return Ok(await _mediator.Send(new GetLivrosByTituloQuery(titulo.Trim()), cancellationToken));
+        }
         
         var query = new GetAllQuery();
         var result = await _mediator.Send(query);
@@ -44,7 +51,7 @@ public class LivrosController : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
     {
         
@@ -58,11 +65,6 @@ public class LivrosController : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("api/livros/searchtitle")]
-    public IActionResult GetByTitle(string searchTitle)
-    {
-        return Ok();
-    }
     
 
     [HttpPost]
@@ -78,18 +80,20 @@ public class LivrosController : ControllerBase
      return CreatedAtAction(nameof(GetById), new {id= result.Data}, command);
     }
     
-    [HttpPost("/api/livros/{idLivro}/avaliacoes")] 
-    public async Task<IActionResult> PostAvaliacao(Guid idLivro, InsertAvaliacaoCommand command)
+    [HttpPost("{idLivro:guid}/avaliacoes")]
+    public async Task<IActionResult> PostAvaliacao([FromRoute] Guid idLivro, [FromBody] InsertAvaliacaoInputModel input, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(command);
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Unauthorized();
+        var command = new InsertAvaliacaoCommand(input.Nota, input.Descricao, userId, idLivro, input.DataInicioLeitura, input.DataFimLeitura);
+        var result = await _mediator.Send(command, cancellationToken);
         if (!result.IsSuccess)
         {
             return BadRequest(result.Message);
         }
-        return CreatedAtAction(nameof(GetById), new {id= result.Data}, result);
+        return CreatedAtAction(nameof(AvaliacoesController.GetById), "Avaliacoes", new { id = result.Data }, result);
     }
     [Authorize(Roles = "Admin")]
-    [HttpDelete("/api/livros/{id}")]
+    [HttpDelete("{id:guid}")]
     public async Task<IActionResult>  Delete(Guid id)
     {
         var result = await _mediator.Send(new DeleteLivroCommand(id));

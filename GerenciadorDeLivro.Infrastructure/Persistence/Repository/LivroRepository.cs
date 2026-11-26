@@ -22,6 +22,10 @@ public class LivroRepository : ILivroRepository
         
     }
 
+    public Task<List<Livro>> BuscarPorTitulo(string titulo, CancellationToken cancellationToken)
+        => _context.Livros.AsNoTracking().Where(l => !l.IsDeleted && l.Titulo.Contains(titulo))
+            .ToListAsync(cancellationToken);
+
     public async Task<Livro?> GetById(Guid id)
     {
      return await _context.Livros.Where(l => !l.IsDeleted).SingleOrDefaultAsync(l=>l.Id == id);

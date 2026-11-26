@@ -4,6 +4,6 @@ public interface IAuthServices
 {
     
     string ComputeHash(string password);
-    string GenerateToken(string email, string role);
+    string GenerateToken(Guid userId, string email, string role);
     string GenerateRefreshToken(string email);
 }

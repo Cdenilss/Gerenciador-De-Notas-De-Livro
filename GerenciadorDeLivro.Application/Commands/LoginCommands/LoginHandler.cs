@@ -31,7 +31,7 @@ public class LoginHandler : IRequestHandler<LoginCommand, ResultViewModel<LoginR
             return ResultViewModel<LoginResponseViewModel>.Error(InvalidCredentialsMessage);
         }
 
-        var token = _authService.GenerateToken(usuario.Email, usuario.Role);
+        var token = _authService.GenerateToken(usuario.Id, usuario.Email, usuario.Role);
         return ResultViewModel<LoginResponseViewModel>.Success(new LoginResponseViewModel(token));
     }
 }

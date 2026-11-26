@@ -22,7 +22,7 @@ public class LoginHandlerTest
 
         usuarioRepository.GetByEmail(command.Email).Returns(usuario);
         authService.ComputeHash(command.Senha).Returns("senha-com-hash");
-        authService.GenerateToken(usuario.Email, usuario.Role).Returns("jwt-gerado");
+        authService.GenerateToken(usuario.Id, usuario.Email, usuario.Role).Returns("jwt-gerado");
 
         var handler = new LoginHandler(usuarioRepository, authService);
 
@@ -36,7 +36,7 @@ public class LoginHandlerTest
 
         await usuarioRepository.Received(1).GetByEmail(command.Email);
         authService.Received(1).ComputeHash(command.Senha);
-        authService.Received(1).GenerateToken(usuario.Email, usuario.Role);
+        authService.Received(1).GenerateToken(usuario.Id, usuario.Email, usuario.Role);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class LoginHandlerTest
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().Be(InvalidCredentialsMessage);
         result.Data.Should().BeNull();
-        authService.DidNotReceive().GenerateToken(Arg.Any<string>(), Arg.Any<string>());
+        authService.DidNotReceive().GenerateToken(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>());
     }
 
     [Fact]
@@ -83,6 +83,6 @@ public class LoginHandlerTest
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().Be(InvalidCredentialsMessage);
         result.Data.Should().BeNull();
-        authService.DidNotReceive().GenerateToken(Arg.Any<string>(), Arg.Any<string>());
+        authService.DidNotReceive().GenerateToken(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>());
     }
 }
