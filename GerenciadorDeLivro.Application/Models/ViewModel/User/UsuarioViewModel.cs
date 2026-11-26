@@ -10,7 +10,7 @@ public class UsuarioViewModel
         Id = id;
         NomeCompleto = nomeCompleto;
         Email = email;
-        Avaliacoes = Avaliacoes;
+        Avaliacoes = avaliacoes?.Select(AvaliacaoDoUsuarioViewModel.FromEntity).ToList() ?? [];
 
     }
     
@@ -18,7 +18,7 @@ public class UsuarioViewModel
     public Guid Id { get; private set; }
     public string NomeCompleto { get; private set; }
     public string Email { get; private set; }   
-    public List<AvaliacaoDoUsuarioViewModel>? Avaliacoes { get; private set; }
+    public List<AvaliacaoDoUsuarioViewModel> Avaliacoes { get; private set; }
 
 
     public static UsuarioViewModel FromEntity(Usuario entity)
