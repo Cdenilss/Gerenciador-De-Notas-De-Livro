@@ -39,6 +39,18 @@ public class AvaliacaoRepository:IAvaliacaoRepository
         
     }
     
+    public Task<List<Avaliacao>> BuscarPorPeriodoDeConclusao(
+        Guid usuarioId, DateTime inicio, DateTime fimExclusivo, CancellationToken cancellationToken)
+    {
+        return _context.Avaliacoes.AsNoTracking()
+            .Where(a => !a.IsDeleted && a.IdUser == usuarioId
+                && a.DataFimLeitura >= inicio && a.DataFimLeitura < fimExclusivo)
+            .Include(a => a.Livro)
+            .OrderBy(a => a.DataFimLeitura)
+            .ThenBy(a => a.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> ExistsAvaliacaoByUserId(Guid userId, Guid livroId)
     {
         return await _context.Avaliacoes

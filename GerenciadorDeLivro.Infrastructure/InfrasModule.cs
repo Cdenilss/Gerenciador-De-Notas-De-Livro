@@ -6,6 +6,7 @@ using GerenciadorDeLivro.Infrastructure.Notifiication;
 using GerenciadorDeLivro.Infrastructure.Persistence;
 using GerenciadorDeLivro.Infrastructure.Persistence.Data;
 using GerenciadorDeLivro.Infrastructure.Persistence.Repository;
+using GerenciadorDeLivro.Infrastructure.Reports;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -24,6 +25,7 @@ public static class InfrasModule
         services.AddJwtAuth(configuration);
         services.AddEmailService(configuration);
         services.AddOpenLibrary(configuration);
+        services.AddSingleton<IRelatorioLeiturasPdf, RelatorioLeiturasPdf>();
 
         return services;
 

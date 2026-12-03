@@ -24,6 +24,20 @@ public class UsuariosController : ControllerBase
         
         _mediator = mediator;
     }
+    [HttpGet("me/relatorios/leituras/{ano:int}")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> GetRelatorioLeituras([FromRoute] int ano, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
+
+        var result = await _mediator.Send(new GetRelatorioLeiturasQuery(userId, ano), cancellationToken);
+        if (!result.IsSuccess)
+            return BadRequest(result.Message);
+
+        return File(result.Data!, "application/pdf", $"relatorio-leituras-{ano}.pdf");
+    }
+
     [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task <IActionResult> GetAll()

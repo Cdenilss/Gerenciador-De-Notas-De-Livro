@@ -8,4 +8,6 @@ public interface IAvaliacaoRepository
     Task<Avaliacao?> GetById(Guid id);
     Task <Avaliacao?> GetDetailsById(Guid id);
     Task<bool> ExistsAvaliacaoByUserId(Guid userId, Guid livroId); 
+    Task<List<Avaliacao>> BuscarPorPeriodoDeConclusao(
+        Guid usuarioId, DateTime inicio, DateTime fimExclusivo, CancellationToken cancellationToken);
 }
