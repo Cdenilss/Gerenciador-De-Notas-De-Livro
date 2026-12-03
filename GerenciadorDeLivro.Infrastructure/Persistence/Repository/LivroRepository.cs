@@ -14,17 +14,16 @@ public class LivroRepository : ILivroRepository
         _context = context;
     }
 
-    public async Task<List<Livro>> GetAll()
+    public async Task<ResultadoPaginado<Livro>> GetPagina(int pagina, string? titulo, CancellationToken cancellationToken)
     {
-        var livros = await _context.Livros.Where(l=>!l.IsDeleted)
-            .ToListAsync();
-        return livros;
-        
+        var consulta = _context.Livros.AsNoTracking().Where(l => !l.IsDeleted);
+        if (titulo is not null) consulta = consulta.Where(l => l.Titulo.Contains(titulo));
+        var total = await consulta.CountAsync(cancellationToken);
+        var itens = await consulta.OrderBy(l => l.Titulo).ThenBy(l => l.Id)
+            .Skip((pagina - 1) * ResultadoPaginado<Livro>.TamanhoPagina)
+            .Take(ResultadoPaginado<Livro>.TamanhoPagina).ToListAsync(cancellationToken);
+        return new(itens, pagina, total);
     }
-
-    public Task<List<Livro>> BuscarPorTitulo(string titulo, CancellationToken cancellationToken)
-        => _context.Livros.AsNoTracking().Where(l => !l.IsDeleted && l.Titulo.Contains(titulo))
-            .ToListAsync(cancellationToken);
 
     public async Task<Livro?> GetById(Guid id)
     {

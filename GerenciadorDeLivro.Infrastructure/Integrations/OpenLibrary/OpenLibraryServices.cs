@@ -1,3 +1,4 @@
+using GerenciadorDeLivro.Core.Repository;
 using System.Net.Http.Json;
 using GerenciadorDeLivro.Application.Models.ViewModel.OpenLibrary;
 using GerenciadorDeLivro.Application.Services;
@@ -13,11 +14,11 @@ public class OpenLibraryServices : IOpenLibraryServices
         _httpClient = httpClient;
     }
 
-    public async Task<List<OpenLibraryBookViewModel>> BuscarLivrosAsync(string titulo, CancellationToken cancellationToken)
+    public async Task<ResultadoPaginado<OpenLibraryBookViewModel>> BuscarLivrosAsync(string titulo, int pagina, CancellationToken cancellationToken)
     {
         
         var tituloFormatado= Uri.EscapeDataString(titulo);
-        var response = await _httpClient.GetAsync($"search.json?title={tituloFormatado}",
+        var response = await _httpClient.GetAsync($"search.json?title={tituloFormatado}&limit=10&page={pagina}",
             cancellationToken);
         response.EnsureSuccessStatusCode();
         
@@ -26,7 +27,7 @@ public class OpenLibraryServices : IOpenLibraryServices
                 cancellationToken: cancellationToken);
         if (resultado is null)
         {
-            return [];
+            return new([], pagina, 0);
         }
         
         var livros = resultado.Docs
@@ -48,7 +49,7 @@ public class OpenLibraryServices : IOpenLibraryServices
             })
             .ToList();
 
-        return livros;
+        return new(livros.Take(ResultadoPaginado<OpenLibraryBookViewModel>.TamanhoPagina).ToList(), pagina, resultado.NumFound);
         
     }
 }

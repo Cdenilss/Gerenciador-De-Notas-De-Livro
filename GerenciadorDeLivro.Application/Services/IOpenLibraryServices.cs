@@ -4,5 +4,5 @@ namespace GerenciadorDeLivro.Application.Services;
 
 public interface IOpenLibraryServices
 {
-    Task<List<OpenLibraryBookViewModel>> BuscarLivrosAsync(string titulo, CancellationToken cancellationToken);
+    Task<GerenciadorDeLivro.Core.Repository.ResultadoPaginado<OpenLibraryBookViewModel>> BuscarLivrosAsync(string titulo, int pagina, CancellationToken cancellationToken);
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using GerenciadorDeLivro.Application.Commands.UsuarioCommands;
 using GerenciadorDeLivro.Application.Models.InputModel;
 using GerenciadorDeLivro.Application.Queries.UsuarioQueries;
@@ -24,6 +25,7 @@ public class UsuariosController : ControllerBase
         
         _mediator = mediator;
     }
+
     [HttpGet("me/relatorios/leituras/{ano:int}")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> GetRelatorioLeituras([FromRoute] int ano, CancellationToken cancellationToken)
@@ -40,9 +42,9 @@ public class UsuariosController : ControllerBase
 
     [Authorize(Roles = "Admin")]
     [HttpGet]
-    public async Task <IActionResult> GetAll()
+    public async Task <IActionResult> GetAll([FromQuery, Range(1, 214748365)] int pagina = 1, CancellationToken cancellationToken = default)
     {
-        var result =  await _mediator.Send(new GetAllUserQuery());
+        var result =  await _mediator.Send(new GetAllUserQuery(pagina), cancellationToken);
         
        return Ok(result);
     }

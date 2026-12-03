@@ -12,14 +12,17 @@ public class UsuarioRepository :IUsuarioRepository
     {
         _context = context;
     }
-    public async Task<List<Usuario>> GetAll()
+    public async Task<ResultadoPaginado<Usuario>> GetPagina(int pagina, CancellationToken cancellationToken)
     {
-        var usuarios = await _context.Usuarios.Where(u=>!u.IsDeleted)
-            .Include(u=>u.AvaliacoesUserList).ThenInclude(l=>l.Livro)
-            .AsNoTracking()
-            .ToListAsync();
-        return usuarios;
+        var consulta = _context.Usuarios.AsNoTracking().Where(u => !u.IsDeleted);
+        var total = await consulta.CountAsync(cancellationToken);
+        var itens = await consulta.OrderBy(u => u.Id)
+            .Skip((pagina - 1) * ResultadoPaginado<Usuario>.TamanhoPagina)
+            .Take(ResultadoPaginado<Usuario>.TamanhoPagina)
+            .Include(u => u.AvaliacoesUserList).ThenInclude(a => a.Livro).ToListAsync(cancellationToken);
+        return new(itens, pagina, total);
     }
+
     public async Task<Usuario?> GetDetailsById(Guid id)
     {
         var usuario = await _context.Usuarios

@@ -1,11 +1,5 @@
-using GerenciadorDeLivro.Application.Models.Results;
 using GerenciadorDeLivro.Application.Models.ViewModel;
-using GerenciadorDeLivro.Core.Entities;
+using GerenciadorDeLivro.Core.Repository;
 using MediatR;
-
 namespace GerenciadorDeLivro.Application.Queries.LivroQueries;
-
-public class GetAllQuery : IRequest<ResultViewModel<List<LivrosItemViewModel>>>
-{
-    
-}
+public record GetAllQuery(int Pagina = 1, string? Titulo = null) : IRequest<ResultadoPaginado<LivrosItemViewModel>>;

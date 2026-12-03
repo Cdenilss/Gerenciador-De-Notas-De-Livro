@@ -14,16 +14,17 @@ public class AvaliacaoRepository:IAvaliacaoRepository
         _context = context;
     }
 
-    public async Task<List<Avaliacao>> GetAll()
+    public async Task<ResultadoPaginado<Avaliacao>> GetPagina(int pagina, CancellationToken cancellationToken)
     {
-        var avaliacao= await _context.Avaliacoes
-            .Where(a=>!a.IsDeleted)
-            .Include(a=>a.Livro).AsNoTracking()
-            .ToListAsync();
-        return avaliacao;
-        
+        var consulta = _context.Avaliacoes.AsNoTracking().Where(u => !u.IsDeleted);
+        var total = await consulta.CountAsync(cancellationToken);
+        var itens = await consulta.OrderBy(u => u.Id)
+            .Skip((pagina - 1) * ResultadoPaginado<Avaliacao>.TamanhoPagina)
+            .Take(ResultadoPaginado<Avaliacao>.TamanhoPagina)
+            .Include(u => u.Livro).Include(u => u.Usuario).ToListAsync(cancellationToken);
+        return new(itens, pagina, total);
     }
-    
+
     public async Task<Avaliacao?> GetById(Guid id)
     {
         return await _context.Avaliacoes.Where(a => !a.IsDeleted).SingleOrDefaultAsync(a => a.Id == id);

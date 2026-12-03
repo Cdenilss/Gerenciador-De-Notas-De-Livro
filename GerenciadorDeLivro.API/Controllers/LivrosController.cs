@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using GerenciadorDeLivro.Application.Commands.AvaliacaoCommands;
 using GerenciadorDeLivro.Application.Commands.LivrosCommands;
 using GerenciadorDeLivro.Application.Models.InputModel;
@@ -23,32 +24,25 @@ public class LivrosController : ControllerBase
 
     [HttpGet("open-library")]
 
-    public async Task<IActionResult> GetByTituloOpenLibrary( [FromQuery] string titulo, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetByTituloOpenLibrary( [FromQuery] string titulo, [FromQuery, Range(1, 214748365)] int pagina = 1, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(titulo))
         {
             return BadRequest("O título do livro é obrigatório.");
         }
         
-        var query= new GetBooksOpenLibraryQuery(titulo);
+        var query= new GetBooksOpenLibraryQuery(titulo, pagina);
         var result = await _mediator.Send(query, cancellationToken);
         return Ok(result);
         
     }
   
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] string? titulo, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll([FromQuery] string? titulo, [FromQuery, Range(1, 214748365)] int pagina = 1, CancellationToken cancellationToken = default)
     {
-        if (titulo is not null)
-        {
-            if (string.IsNullOrWhiteSpace(titulo)) return BadRequest("O título não pode ser vazio.");
-            return Ok(await _mediator.Send(new GetLivrosByTituloQuery(titulo.Trim()), cancellationToken));
-        }
-        
-        var query = new GetAllQuery();
-        var result = await _mediator.Send(query);
-        
-        return Ok(result);
+        if (titulo is not null && string.IsNullOrWhiteSpace(titulo))
+            return BadRequest("O título não pode ser vazio.");
+        return Ok(await _mediator.Send(new GetAllQuery(pagina, titulo?.Trim()), cancellationToken));
     }
 
     [HttpGet("{id:guid}")]

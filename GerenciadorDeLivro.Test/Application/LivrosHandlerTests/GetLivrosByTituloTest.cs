@@ -14,8 +14,8 @@ public class GetLivrosByTituloTest
     {
         var repository = Substitute.For<ILivroRepository>();
         var livro = LivroFaker.CreateLivroFaker();
-        repository.BuscarPorTitulo("anel", Arg.Any<CancellationToken>()).Returns(new List<Livro> { livro });
-        var resultado = await new GetLivrosByTituloHandler(repository).Handle(new GetLivrosByTituloQuery("anel"), CancellationToken.None);
-        resultado.Should().ContainSingle().Which.Id.Should().Be(livro.Id);
+        repository.GetPagina(1, "anel", Arg.Any<CancellationToken>()).Returns(new ResultadoPaginado<Livro>(new List<Livro> { livro }, 1, 1));
+        var resultado = await new GetAllHandler(repository).Handle(new GetAllQuery(1, "anel"), CancellationToken.None);
+        resultado.Itens.Should().ContainSingle().Which.Id.Should().Be(livro.Id);
     }
 }

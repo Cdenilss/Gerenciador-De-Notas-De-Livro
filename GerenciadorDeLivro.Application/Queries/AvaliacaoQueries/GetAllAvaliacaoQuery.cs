@@ -1,11 +1,5 @@
-using GerenciadorDeLivro.Application.Models.Results;
 using GerenciadorDeLivro.Application.Models.ViewModel.AvaliacaoViewModels;
-using GerenciadorDeLivro.Core.Entities;
+using GerenciadorDeLivro.Core.Repository;
 using MediatR;
-
 namespace GerenciadorDeLivro.Application.Queries.AvaliacaoQueries;
-
-public class GetAllAvaliacaoQuery : IRequest<ResultViewModel<List<AvaliacoesViewModel>>>
-{
-    
-}
+public record GetAllAvaliacaoQuery(int Pagina = 1) : IRequest<ResultadoPaginado<AvaliacoesViewModel>>;

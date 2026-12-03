@@ -5,7 +5,7 @@ namespace GerenciadorDeLivro.Core.Repository;
 public interface IUsuarioRepository
 {
 
-    Task<List<Usuario>> GetAll();
+    Task<ResultadoPaginado<Usuario>> GetPagina(int pagina, CancellationToken cancellationToken);
     Task<Usuario?> GetDetailsById(Guid id);
     Task<Usuario?> GetById(Guid id);
     Task<Usuario?> GetByEmail(string email);
